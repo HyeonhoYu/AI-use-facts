@@ -33,7 +33,6 @@ a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
 .top .who{font-size:14px;opacity:.85;margin-bottom:8px}
 </style>
 <header class="band top"><div class="wrap">
-  <div class="who">Dr. Yu's classes · Teachers College, Ball State University</div>
   <h1>AI Use Label Studio</h1>
   <p>Tell your reader honestly how AI helped with your work. Fill in the form, then attach the label, QR code, or statement to your assignment.</p>
 </div></header>
@@ -107,8 +106,6 @@ textarea{min-height:88px;resize:vertical}
 
   <div class="btns">
     <button type="button" class="btn" id="dl">Download label image (PNG)</button>
-    <button type="button" class="btn ghost" id="cpS">Copy AI use statement</button>
-    <button type="button" class="btn ghost" id="cpL">Copy label link</button>
     <button type="button" class="btn ghost" id="clr">Start over</button>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -167,8 +164,6 @@ body.view .studio{grid-template-columns:minmax(0,560px);justify-content:center}
     <div><h3>How to turn it in</h3><ol>
       <li>Fill in the form after you finish your work, so it matches the final version.</li>
       <li>Click Download label image and insert the PNG into your paper (Insert, then Pictures) or attach it in Canvas.</li>
-      <li>Copy the AI use statement and paste it at the end of your paper, before the references.</li>
-      <li>Add the APA reference entries for each AI tool to your reference list.</li>
     </ol></div>
     <div><h3>For teacher candidates: try it with kids</h3><ul>
       <li>Model it: put a label on a lesson material you made with AI and talk through the level you chose.</li>
@@ -264,31 +259,13 @@ function render(s){
   } catch(e){ $("qr").textContent = "QR unavailable"; }
 }
 
-function statement(s){
-  const L=LV[s.l], tools=toolNames(s), tasks=(s.k||[]).map(i=>TASKS[i]).filter(Boolean), ver=(s.f||[]).map(i=>VER[i]).filter(Boolean);
-  if(s.l===0) return `AI Use Statement (Level 0: Human only)\nI did not use any generative AI tools to complete this assignment.${s.r?"\nReflection: "+s.r:""}`;
-  let t=`AI Use Statement (Level ${s.l}: ${L.t})\nFor this assignment, I used ${tools.join(", ")||"generative AI tools"} to help with ${tasks.map(x=>x.toLowerCase()).join(", ")||"parts of my work"}. ${L.d}`;
-  if(s.p) t+=`\nHow I used it: ${s.p}`;
-  if(ver.length) t+=`\nTo stay the author of this work, I: ${ver.map(x=>x.toLowerCase()).join("; ")}.`;
-  if(s.r) t+=`\nReflection: ${s.r}`;
-  const yr=(s.d||today()).slice(0,4), refs=(s.t||[]).filter(i=>TOOLS[i]).map(i=>`${TOOLS[i][1]}. (${yr}). ${TOOLS[i][0]} [Large language model]. ${TOOLS[i][2]}`);
-  if(s.o) refs.push(`[Company]. (${yr}). ${s.o} [Large language model]. [URL]`);
-  if(refs.length) t+=`\n\nAPA 7 reference entries:\n`+refs.join("\n");
-  t+=`\n\nView my AI use label: ${linkFor(s)}`;
-  return t;
-}
 
 let toastT;
 function say(m){ $("toast").textContent=m; clearTimeout(toastT); toastT=setTimeout(()=>$("toast").textContent="",3500); }
-async function copy(txt,okMsg){ try{ await navigator.clipboard.writeText(txt); say(okMsg); }
-  catch(e){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand("copy"); say(okMsg); }catch(_){ say("Copy was blocked. Select the text manually."); } ta.remove(); } }
 
 function update(){ const s=read(); render(s); try{ localStorage.setItem("aiLabelDraft", JSON.stringify(s)); }catch(e){} }
 $("f").addEventListener("input", update); $("f").addEventListener("change", update);
 $("f").addEventListener("submit", e=>e.preventDefault());
-$("cpS").addEventListener("click", ()=>copy(statement(read()),"AI use statement copied. Paste it at the end of your paper."));
-$("cpL").addEventListener("click", ()=>copy(linkFor(read()),"Label link copied."));
 async function downloadImg(){
   const btns=[$("dl"),$("dl2")]; btns.forEach(b=>b.disabled=true);
   try{
