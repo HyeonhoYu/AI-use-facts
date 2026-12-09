@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Use Label Studio</title>
+<meta name="claude:search" content="A classroom tool where students build an AI use disclosure label for an assignment. They pick an AI use level, tools, and tasks, then get a nutrition-facts style label, a QR code, a shareable link, and an APA 7 style AI use statement with reference entries. Similar to an AI provenance mark or AI disclosure badge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear, classroom-ready; honest disclosure, not policing
+   IDEA: a nutrition facts label, but for AI use in student work
+   PICTURE: the live label itself, large, filling as the student types
+   COLOUR and TYPE: warm paper ground, black label rules, cardinal accent; Archivo black + Atkinson Hyperlegible
+   LAYOUT: modest title band, form left and live label right, stacks below 860px; guide and instructor notes below */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15120f);--panel:light-dark(#fff,#211d19);--ink:light-dark(#141210,#f1ece4);--mute:light-dark(#5d564d,#b5ab9e);--line:light-dark(#d9d2c6,#3b342d);--acc:light-dark(#ba0c2f,#ff5c73);--accbg:light-dark(#fbe7ea,#3a1820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--acc);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top h1{font-size:clamp(32px,5vw,50px);font-weight:900;color:#fff}
+.top p{margin:10px 0 0;max-width:62ch;font-size:17px;opacity:.95}
+.top .who{font-size:14px;opacity:.85;margin-bottom:8px}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="who">Dr. Yu's classes · Teachers College, Ball State University</div>
+  <h1>AI Use Label Studio</h1>
+  <p>Tell your reader honestly how AI helped with your work. Fill in the form, then attach the label, QR code, or statement to your assignment.</p>
+</div></header>
+
+<style>
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.studio{grid-template-columns:minmax(0,1fr)}.labelcol{order:-1}}
+form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend,.lab{font-weight:700;margin-bottom:8px;display:block;font-size:16px}
+.hint{color:var(--mute);font-size:14px;margin:-4px 0 10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+input[type=text],input[type=date],select,textarea{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:88px;resize:vertical}
+.levels{display:grid;gap:8px}
+.lv{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.lv input{position:absolute;opacity:0}
+.lv .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 18px Archivo,sans-serif;color:#fff}
+.lv b{display:block}.lv span.d{font-size:14px;color:var(--mute)}
+.lv:has(input:checked){border-color:var(--ink);background:var(--bg)}
+.lv:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}.chip input{position:absolute;opacity:0}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.other{margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.toast{min-height:24px;font-size:14px;color:var(--acc);margin-top:8px}
+</style>
+<main class="band"><div class="wrap studio">
+<form id="f" autocomplete="off">
+  <div class="row">
+    <div><label class="lab" for="n">Your name</label><input type="text" id="n" placeholder="First and last name"></div>
+    <div><label class="lab" for="c">Course</label>
+<input type="text" id="c" placeholder="e.g., EDTE 250"></div>
+  </div>
+  <div class="row">
+    <div><label class="lab" for="a">Assignment</label><input type="text" id="a" placeholder="e.g., Unit plan, Week 6 reflection"></div>
+    <div><label class="lab" for="d">Date</label><input type="date" id="d"></div>
+  </div>
+
+  <fieldset><legend>1. How much did AI contribute?</legend>
+    <p class="hint">Pick the one level that best describes the final work you are turning in.</p>
+    <div class="levels" id="levels"></div>
+  </fieldset>
+
+  <fieldset id="toolsF"><legend>2. Which AI tools did you use?</legend>
+    <div class="chips" id="tools"></div>
+    <input type="text" id="to" class="other" placeholder="Other tool (optional)">
+  </fieldset>
+
+  <fieldset id="tasksF"><legend>3. What did AI help with?</legend>
+    <div class="chips" id="tasks"></div>
+  </fieldset>
+
+  <fieldset id="promptF"><label class="lab" for="p">4. Main prompts or how you used it</label>
+    <p class="hint">Summarize in a sentence or two, or paste your key prompt.</p>
+    <textarea id="p" placeholder="e.g., I asked Claude to suggest three hooks for a 3rd grade lesson on fractions, then picked one and rewrote it."></textarea>
+  </fieldset>
+
+  <fieldset id="verF"><legend>5. How did you stay the author?</legend>
+    <div class="chips" id="ver"></div>
+  </fieldset>
+
+  <fieldset><label class="lab" for="r">6. Reflection (one sentence)</label>
+    <textarea id="r" placeholder="What did AI do well, and what did you have to fix or decide yourself?"></textarea>
+  </fieldset>
+
+  <div class="btns">
+    <button type="button" class="btn" id="dl">Download label image (PNG)</button>
+    <button type="button" class="btn ghost" id="cpS">Copy AI use statement</button>
+    <button type="button" class="btn ghost" id="cpL">Copy label link</button>
+    <button type="button" class="btn ghost" id="clr">Start over</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</form>
+
+<style>
+.labelcol{position:sticky;top:16px}
+@media(max-width:860px){.labelcol{position:static}}
+.lbl{background:#fff;color:#111;border:3px solid #111;padding:14px 16px 12px;font-family:Archivo,Helvetica,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.lbl h2{font-size:clamp(30px,4vw,40px);font-weight:900;letter-spacing:-.5px;line-height:1}
+.lbl .sub{font-size:14px;border-bottom:10px solid #111;padding:4px 0 6px}
+.lbl .r{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #111;padding:5px 0;font-size:15px}
+.lbl .r b{font-weight:800}.lbl .r span{text-align:right;overflow-wrap:anywhere}
+.lbl .thick{border-bottom:6px solid #111}
+.lbl .lvbig{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:6px solid #111}
+.lbl .lvbig .n{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:28px;color:#fff}
+.lbl .lvbig b{font-size:22px;font-weight:900;display:block;line-height:1.1}.lbl .lvbig small{font-size:13px}
+.meter{display:flex;gap:3px;margin-top:6px}.meter i{flex:1;height:8px;background:#ddd}
+.lbl .blk{border-bottom:1px solid #111;padding:6px 0;font-size:14px;font-family:"Atkinson Hyperlegible",sans-serif}
+.lbl .blk b{font-family:Archivo,sans-serif;font-weight:800;display:block;font-size:15px}
+.lbl .foot{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;align-items:center;padding-top:10px;font-size:12px;font-family:"Atkinson Hyperlegible",sans-serif}
+.lbl .qr{width:110px;height:110px;background:#fff}.lbl .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.qrnote{font-size:13px;color:var(--mute);margin-top:10px}
+.viewbar{display:none;margin-bottom:14px}
+.vdl{display:none;margin-top:12px}body.view .vdl{display:inline-flex}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:50}
+.modal.on{display:grid}.modal .box{background:var(--panel);color:var(--ink);border-radius:14px;padding:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.modal img{width:100%;border:1px solid var(--line);display:block;margin:10px 0}.modal p{margin:0;font-size:15px}
+body.view .viewbar{display:block}body.view form,body.view .qrnote{display:none}
+body.view .studio{grid-template-columns:minmax(0,560px);justify-content:center}
+</style>
+<aside class="labelcol" aria-label="Your AI use label">
+  <div class="viewbar"><p style="margin:0 0 10px">This is an AI use label a student shared with you.</p><a class="btn ghost" href="#make" id="mk" style="display:inline-flex;text-decoration:none">Make your own label</a></div>
+  <div class="lbl" id="lbl"></div>
+  <p class="qrnote">Click <b>Download label image</b> to save this label as a PNG and insert it into your paper or Canvas submission. The QR code on the image opens this exact label.</p>
+  <button type="button" class="btn ghost vdl" id="dl2">Download this label as an image</button>
+</aside>
+</div></main>
+
+<style>
+.guide{background:var(--panel);border-top:1px solid var(--line)}
+.guide h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:8px}
+.guide .lead{color:var(--mute);max-width:66ch;margin:0 0 22px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.gc{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.gc .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 17px Archivo,sans-serif;margin-bottom:10px}
+.gc h3{font-size:19px;margin-bottom:6px}.gc p{margin:0;font-size:15px}.gc .ex{color:var(--mute);font-size:14px;margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:clamp(20px,3vw,40px);margin-top:40px}
+.two h3{font-size:22px;margin-bottom:10px}.two ol,.two ul{margin:0;padding-left:1.2em}.two li{margin-bottom:8px}
+</style>
+<section class="band guide" id="guide"><div class="wrap">
+  <h2>The five levels of AI use</h2>
+  <p class="lead">No level is "bad." The goal is honesty and authorship: your reader should know what you did and what AI did. Follow each assignment's own AI rules; some may limit which levels are allowed.</p>
+  <div class="gl" id="gl"></div>
+  <div class="two">
+    <div><h3>How to turn it in</h3><ol>
+      <li>Fill in the form after you finish your work, so it matches the final version.</li>
+      <li>Click Download label image and insert the PNG into your paper (Insert, then Pictures) or attach it in Canvas.</li>
+      <li>Copy the AI use statement and paste it at the end of your paper, before the references.</li>
+      <li>Add the APA reference entries for each AI tool to your reference list.</li>
+    </ol></div>
+    <div><h3>For teacher candidates: try it with kids</h3><ul>
+      <li>Model it: put a label on a lesson material you made with AI and talk through the level you chose.</li>
+      <li>Ask students: "Where would this land on the scale, and why?" There is often more than one fair answer.</li>
+      <li>Discuss: Who is the author when AI writes the first draft? What makes work "yours"?</li>
+      <li>Connect to digital citizenship: disclosing help is like citing a source or thanking a helper.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<style>
+footer{padding:22px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<footer><div class="wrap">
+  <span>Made by Dr. Henry Yu for teacher education courses. Inspired by the open <a href="https://aipmq.org/">AI Provenance Mark (AIPM)</a> idea. Labels live only in the link; nothing is stored on a server.</span>
+  <a href="https://buymeacoffee.com/henryyu">Buy me a coffee</a>
+</div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box">
+  <h3 id="mt" style="font-size:22px">Your label image</h3>
+  <p id="mmsg">Your download should start. If it did not, right-click (or long-press) the image and choose "Save image".</p>
+  <img id="mimg" alt="Your AI use label as an image">
+  <div class="btns"><button type="button" class="btn" id="mclose">Done</button></div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+{
+const ART = "https://claude.ai/artifact/E5vxXJVz9xyhPGEarJjYtk";
+const BASE = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : ART;
+const LV = [
+  {t:"Human only",c:"#2f7d4f",d:"No AI was used at any stage.",ex:"Example: you wrote your reflection from scratch with no AI tools."},
+  {t:"AI for ideas",c:"#2a6fb0",d:"AI helped me brainstorm or plan. I wrote all the words myself.",ex:"Example: you asked for lesson hook ideas, then wrote your own plan."},
+  {t:"AI polished",c:"#7a4fb5",d:"I wrote it. AI checked spelling, grammar, or clarity.",ex:"Example: you pasted your draft and asked for grammar fixes."},
+  {t:"Co-created",c:"#c46a10",d:"AI drafted some parts. I revised, combined, and made the key decisions.",ex:"Example: AI drafted a rubric, and you rewrote half of the criteria."},
+  {t:"AI generated",c:"#ba0c2f",d:"AI produced most of the content. I directed, selected, and checked it.",ex:"Example: an AI-made image or worksheet that you prompted and reviewed."}
+];
+const TOOLS = [["ChatGPT","OpenAI","https://chatgpt.com"],["Claude","Anthropic","https://claude.ai"],["Gemini","Google","https://gemini.google.com"],["Microsoft Copilot","Microsoft","https://copilot.microsoft.com"],["MagicSchool","MagicSchool AI","https://www.magicschool.ai"],["Canva Magic Studio","Canva","https://www.canva.com"],["Grammarly","Grammarly","https://www.grammarly.com"]];
+const TASKS = ["Brainstorming","Outlining","Drafting text","Feedback on my draft","Grammar and spelling","Summarizing readings","Finding sources","Images or media","Differentiation ideas","Quiz or rubric items","Translation"];
+const VER = ["Checked facts against sources","Rewrote AI text in my own voice","Checked for bias or errors","Adapted it for my students","Cited AI in APA format"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const fmtDate = s => { if(!s) return ""; const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}); };
+
+$("levels").innerHTML = LV.map((l,i)=>`<label class="lv"><input type="radio" name="lv" value="${i}"${i===2?" checked":""}><span class="n" style="background:${l.c}">${i}</span><span><b>${l.t}</b><span class="d">${l.d}</span></span></label>`).join("");
+const chips = (id, arr, name) => $(id).innerHTML = arr.map((x,i)=>`<label class="chip"><input type="checkbox" name="${name}" value="${i}"><span>${esc(Array.isArray(x)?x[0]:x)}</span></label>`).join("");
+chips("tools", TOOLS, "tl"); chips("tasks", TASKS, "tk"); chips("ver", VER, "vr");
+$("gl").innerHTML = LV.map((l,i)=>`<div class="gc"><div class="n" style="background:${l.c}">${i}</div><h3>${l.t}</h3><p>${l.d}</p><p class="ex">${l.ex}</p></div>`).join("");
+
+const picked = name => [...document.querySelectorAll(`input[name=${name}]:checked`)].map(x=>+x.value);
+const setPicked = (name, arr) => document.querySelectorAll(`input[name=${name}]`).forEach(x=>x.checked = (arr||[]).includes(+x.value));
+
+function read(){
+  return {v:1,n:$("n").value.trim(),c:$("c").value.trim(),a:$("a").value.trim(),d:$("d").value,l:+(document.querySelector("input[name=lv]:checked")?.value ?? 0),
+    t:picked("tl"),o:$("to").value.trim(),k:picked("tk"),p:$("p").value.trim(),f:picked("vr"),r:$("r").value.trim()};
+}
+function fill(s){
+  $("n").value=s.n||""; $("c").value=s.c||"";
+  $("a").value=s.a||""; $("d").value=s.d||today();
+  const r=document.querySelector(`input[name=lv][value="${s.l??2}"]`); if(r) r.checked=true;
+  setPicked("tl",s.t); $("to").value=s.o||""; setPicked("tk",s.k); $("p").value=s.p||""; setPicked("vr",s.f); $("r").value=s.r||"";
+}
+
+const AL = "0123456789abcdefghjkmnpqrstvwxyz";
+function enc(o){ const b=new TextEncoder().encode(JSON.stringify(o)); let out="",bits=0,val=0;
+  for(const x of b){ val=(val<<8)|x; bits+=8; while(bits>=5){ out+=AL[(val>>>(bits-5))&31]; bits-=5; } val&=(1<<bits)-1; }
+  if(bits>0) out+=AL[(val<<(5-bits))&31]; return out; }
+function dec(s){ const bytes=[]; let bits=0,val=0;
+  for(const ch of s){ const i=AL.indexOf(ch); if(i<0) throw 0; val=(val<<5)|i; bits+=5; if(bits>=8){ bytes.push((val>>>(bits-8))&255); bits-=8; } val&=(1<<bits)-1; }
+  return JSON.parse(new TextDecoder().decode(new Uint8Array(bytes))); }
+const linkFor = s => (BASE || location.href.split("#")[0]) + "#l-" + enc(s);
+
+function toolNames(s){ const a=(s.t||[]).filter(i=>TOOLS[i]).map(i=>TOOLS[i][0]); if(s.o) a.push(s.o); return a; }
+
+function render(s){
+  const L = LV[s.l] || LV[0], none = s.l===0, tools = toolNames(s);
+  const tasks = (s.k||[]).filter(i=>TASKS[i]).map(i=>TASKS[i]), ver=(s.f||[]).filter(i=>VER[i]).map(i=>VER[i]);
+  const row = (k,v) => `<div class="r"><b>${k}</b><span>${esc(v)||"&nbsp;"}</span></div>`;
+  $("lbl").innerHTML = `<h2>AI Use Facts</h2><div class="sub">${esc(s.a)||"Assignment"} · ${esc(s.c)||"Course"}</div>
+    ${row("Author",s.n||"Your name")}${row("Date",fmtDate(s.d))}
+    <div class="lvbig"><span class="n" style="background:${L.c}">${s.l}</span><span><b>Level ${s.l}: ${L.t}</b><small>${L.d}</small>
+      <div class="meter">${LV.map((x,i)=>`<i style="background:${i<=s.l&&!none?L.c:i===0&&none?L.c:"#ddd"}"></i>`).join("")}</div></span></div>
+    ${none?"":row("AI tools",tools.join(", ")||"None selected")}
+    ${none?"":`<div class="blk"><b>AI helped with</b>${esc(tasks.join(", "))||"Not specified"}</div>`}
+    ${!none&&s.p?`<div class="blk"><b>How I used it</b>${esc(s.p)}</div>`:""}
+    ${ver.length?`<div class="blk"><b>How I stayed the author</b>${esc(ver.join("; "))}</div>`:""}
+    ${s.r?`<div class="blk thick"><b>Reflection</b>${esc(s.r)}</div>`:""}
+    <div class="foot"><span>Scan or open the link to view this label. Disclosure made by the student. Levels 0 to 4 from Dr. Yu's AI Use Label Studio.</span><div class="qr" id="qr"></div></div>`;
+  try { const q = qrcode(0,"L"); q.addData(linkFor(s)); q.make();
+    $("qr").innerHTML = `<img alt="QR code linking to this label" src="${q.createDataURL(4,0)}">`;
+  } catch(e){ $("qr").textContent = "QR unavailable"; }
+}
+
+function statement(s){
+  const L=LV[s.l], tools=toolNames(s), tasks=(s.k||[]).map(i=>TASKS[i]).filter(Boolean), ver=(s.f||[]).map(i=>VER[i]).filter(Boolean);
+  if(s.l===0) return `AI Use Statement (Level 0: Human only)\nI did not use any generative AI tools to complete this assignment.${s.r?"\nReflection: "+s.r:""}`;
+  let t=`AI Use Statement (Level ${s.l}: ${L.t})\nFor this assignment, I used ${tools.join(", ")||"generative AI tools"} to help with ${tasks.map(x=>x.toLowerCase()).join(", ")||"parts of my work"}. ${L.d}`;
+  if(s.p) t+=`\nHow I used it: ${s.p}`;
+  if(ver.length) t+=`\nTo stay the author of this work, I: ${ver.map(x=>x.toLowerCase()).join("; ")}.`;
+  if(s.r) t+=`\nReflection: ${s.r}`;
+  const yr=(s.d||today()).slice(0,4), refs=(s.t||[]).filter(i=>TOOLS[i]).map(i=>`${TOOLS[i][1]}. (${yr}). ${TOOLS[i][0]} [Large language model]. ${TOOLS[i][2]}`);
+  if(s.o) refs.push(`[Company]. (${yr}). ${s.o} [Large language model]. [URL]`);
+  if(refs.length) t+=`\n\nAPA 7 reference entries:\n`+refs.join("\n");
+  t+=`\n\nView my AI use label: ${linkFor(s)}`;
+  return t;
+}
+
+let toastT;
+function say(m){ $("toast").textContent=m; clearTimeout(toastT); toastT=setTimeout(()=>$("toast").textContent="",3500); }
+async function copy(txt,okMsg){ try{ await navigator.clipboard.writeText(txt); say(okMsg); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); say(okMsg); }catch(_){ say("Copy was blocked. Select the text manually."); } ta.remove(); } }
+
+function update(){ const s=read(); render(s); try{ localStorage.setItem("aiLabelDraft", JSON.stringify(s)); }catch(e){} }
+$("f").addEventListener("input", update); $("f").addEventListener("change", update);
+$("f").addEventListener("submit", e=>e.preventDefault());
+$("cpS").addEventListener("click", ()=>copy(statement(read()),"AI use statement copied. Paste it at the end of your paper."));
+$("cpL").addEventListener("click", ()=>copy(linkFor(read()),"Label link copied."));
+async function downloadImg(){
+  const btns=[$("dl"),$("dl2")]; btns.forEach(b=>b.disabled=true);
+  try{
+    if(!window.html2canvas) throw new Error("lib");
+    try{ await document.fonts.ready; }catch(e){}
+    const el=$("lbl"), shadow=el.style.boxShadow; el.style.boxShadow="none";
+    const cv=await html2canvas(el,{scale:3,backgroundColor:"#ffffff",useCORS:true,logging:false});
+    el.style.boxShadow=shadow;
+    const url=cv.toDataURL("image/png"), s=read();
+    const nm=("AI-Use-Label "+[s.n,s.c,s.a].filter(Boolean).join(" ")).replace(/[^A-Za-z0-9 ._-]/g,"").trim().replace(/\s+/g,"-")+".png";
+    try{ const a=document.createElement("a"); a.href=url; a.download=nm; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
+    $("mimg").src=url; $("modal").classList.add("on"); $("mclose").focus();
+  }catch(e){ say("Could not make the image. Try again, or take a screenshot of the label."); }
+  btns.forEach(b=>b.disabled=false);
+}
+$("dl").addEventListener("click", downloadImg); $("dl2").addEventListener("click", downloadImg);
+$("mclose").addEventListener("click", ()=>$("modal").classList.remove("on"));
+$("modal").addEventListener("click", e=>{ if(e.target.id==="modal") $("modal").classList.remove("on"); });
+addEventListener("keydown", e=>{ if(e.key==="Escape") $("modal").classList.remove("on"); });
+$("clr").addEventListener("click", ()=>{ fill({d:today(),l:2}); update(); say("Form cleared."); });
+
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith("l-")){ try{ const s=dec(h.slice(2)); document.body.classList.add("view"); render(s); window.scrollTo(0,0); return; }catch(e){} }
+  document.body.classList.remove("view");
+  let saved=null; try{ saved=JSON.parse(localStorage.getItem("aiLabelDraft")||"null"); }catch(e){}
+  fill(saved||{d:today(),l:2}); update();
+}
+$("mk").addEventListener("click", e=>{ e.preventDefault(); history.replaceState(null,"",location.pathname+location.search); route(); });
+addEventListener("hashchange", route);
+route();
+}
+</script>
+</body>
+</html>
